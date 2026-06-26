@@ -25,6 +25,28 @@ tuneHyperparam <- R6Class("tuneHyperparam",
       as.numeric(names(self$dict_boot))
     },
     get_value = function() {
+      # #region agent log
+      result <- unname(self$dict_boot)
+      tryCatch({
+        log_entry <- jsonlite::toJSON(list(
+          sessionId = "debug-session",
+          runId = "post-fix-3",
+          hypothesisId = "H2",
+          location = "tuneHyperparam.R:27-29",
+          message = "get_value() result",
+          data = list(
+            result_length = length(result),
+            result_class = class(result),
+            result_typeof = typeof(result),
+            first_element_class = if(length(result) > 0) class(result[[1]]) else "empty",
+            first_element_typeof = if(length(result) > 0) typeof(result[[1]]) else "empty",
+            has_width_all = if(length(result) > 0) "width_all" %in% names(result[[1]]) else FALSE
+          ),
+          timestamp = as.numeric(Sys.time()) * 1000
+        ), auto_unbox = TRUE)
+        cat(log_entry, "\n", file = "/Users/yunwenji/Desktop/Let There Be Light/Graduate/research/TMLEbootstrap/.cursor/debug.log", append = TRUE)
+      }, error = function(e) {})
+      # #endregion
       unname(self$dict_boot)
     },
     plot_CI = function(Psi = NULL) {
@@ -71,6 +93,26 @@ tuneHyperparam <- R6Class("tuneHyperparam",
     get_lambda_df = function() {
       lambdas <- self$get_lambda()
       CI_list <- self$get_value()
+      # #region agent log
+      tryCatch({
+        log_entry <- jsonlite::toJSON(list(
+          sessionId = "debug-session",
+          runId = "post-fix-3",
+          hypothesisId = "H1,H2,H5",
+          location = "tuneHyperparam.R:71-74",
+          message = "get_lambda_df() before accessing width_all",
+          data = list(
+            CI_list_length = length(CI_list),
+            CI_list_class = class(CI_list),
+            first_element_class = if(length(CI_list) > 0) class(CI_list[[1]]) else "empty",
+            first_element_names = if(length(CI_list) > 0) names(CI_list[[1]]) else NULL,
+            first_element_str = if(length(CI_list) > 0) paste(utils::capture.output(str(CI_list[[1]], max.level = 1)), collapse = " ") else "empty"
+          ),
+          timestamp = as.numeric(Sys.time()) * 1000
+        ), auto_unbox = TRUE)
+        cat(log_entry, "\n", file = "/Users/yunwenji/Desktop/Let There Be Light/Graduate/research/TMLEbootstrap/.cursor/debug.log", append = TRUE)
+      }, error = function(e) {})
+      # #endregion
       width_all <- lapply(CI_list, function(x) x$width_all)
 
       df_ls <- list()
@@ -186,7 +228,7 @@ avgDensityTuneHyperparam <- R6Class("avgDensityTuneHyperparam",
         lambda = lambda_grid,
         .combine = c,
         .inorder = TRUE,
-        .errorhandling = "pass",
+        .errorhandling = "stop",
         .export = c("self")
       ) %mydo% {
         boot_here <- comprehensiveBootstrap$new(
@@ -197,6 +239,25 @@ avgDensityTuneHyperparam <- R6Class("avgDensityTuneHyperparam",
           epsilon_step = self$epsilon_step
         )
         boot_here$compute_wald_width()
+        # #region agent log
+        tryCatch({
+          log_entry <- jsonlite::toJSON(list(
+            sessionId = "debug-session",
+            runId = "post-fix-3",
+            hypothesisId = "H3,H4",
+            location = "tuneHyperparam.R:192-200",
+            message = "avgDensity add_lambda after compute_wald_width",
+            data = list(
+              boot_here_class = class(boot_here),
+              boot_here_names = names(boot_here),
+              has_width_all = "width_all" %in% names(boot_here),
+              lambda = lambda
+            ),
+            timestamp = as.numeric(Sys.time()) * 1000
+          ), auto_unbox = TRUE)
+          cat(log_entry, "\n", file = "/Users/yunwenji/Desktop/Let There Be Light/Graduate/research/TMLEbootstrap/.cursor/debug.log", append = TRUE)
+        }, error = function(e) {})
+        # #endregion
         return(boot_here)
       }
       # named list. the name is the lambda used for fitting
@@ -226,7 +287,7 @@ ateTuneHyperparam <- R6Class("AteTuneHyperparam",
         lambda1 = lambda_grid,
         .combine = c,
         .inorder = TRUE,
-        .errorhandling = "pass",
+        .errorhandling = "stop",
         .export = c("self")
       ) %mydo% {
         boot_here <- comprehensiveBootstrap$new(
@@ -237,6 +298,25 @@ ateTuneHyperparam <- R6Class("AteTuneHyperparam",
           ...
         )
         boot_here$compute_wald_width()
+        # #region agent log
+        tryCatch({
+          log_entry <- jsonlite::toJSON(list(
+            sessionId = "debug-session",
+            runId = "post-fix-3",
+            hypothesisId = "H3,H4",
+            location = "tuneHyperparam.R:225-240",
+            message = "ATE add_lambda after compute_wald_width",
+            data = list(
+              boot_here_class = class(boot_here),
+              boot_here_names = names(boot_here),
+              has_width_all = "width_all" %in% names(boot_here),
+              lambda = lambda1
+            ),
+            timestamp = as.numeric(Sys.time()) * 1000
+          ), auto_unbox = TRUE)
+          cat(log_entry, "\n", file = "/Users/yunwenji/Desktop/Let There Be Light/Graduate/research/TMLEbootstrap/.cursor/debug.log", append = TRUE)
+        }, error = function(e) {})
+        # #endregion
         return(boot_here)
       }
       # named list. the name is the lambda used for fitting
@@ -264,7 +344,7 @@ blipVarContinuousYTuneHyperparam <- R6Class("blipVarContinuousYTuneHyperparam",
         lambda1 = lambda_grid,
         .combine = c,
         .inorder = TRUE,
-        .errorhandling = "pass",
+        .errorhandling = "stop",
         .export = c("self")
       ) %mydo% {
         boot_here <- comprehensiveBootstrap$new(
@@ -274,6 +354,25 @@ blipVarContinuousYTuneHyperparam <- R6Class("blipVarContinuousYTuneHyperparam",
           ...
         )
         boot_here$compute_wald_width()
+        # #region agent log
+        tryCatch({
+          log_entry <- jsonlite::toJSON(list(
+            sessionId = "debug-session",
+            runId = "post-fix-3",
+            hypothesisId = "H3,H4",
+            location = "tuneHyperparam.R:263-277",
+            message = "blipVar add_lambda after compute_wald_width",
+            data = list(
+              boot_here_class = class(boot_here),
+              boot_here_names = names(boot_here),
+              has_width_all = "width_all" %in% names(boot_here),
+              lambda = lambda1
+            ),
+            timestamp = as.numeric(Sys.time()) * 1000
+          ), auto_unbox = TRUE)
+          cat(log_entry, "\n", file = "/Users/yunwenji/Desktop/Let There Be Light/Graduate/research/TMLEbootstrap/.cursor/debug.log", append = TRUE)
+        }, error = function(e) {})
+        # #endregion
         return(boot_here)
       }
       # named list. the name is the lambda used for fitting

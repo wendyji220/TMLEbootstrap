@@ -139,7 +139,8 @@ blipVarianceBootstrapContinuousY <- R6Class("blipVarianceBootstrapContinuousY",
                               M1 = NULL,
                               M2 = NULL,
                               verbose = NULL,
-                              targeting = TRUE) {
+                              targeting = TRUE,
+                              ...) {
       # subclass of `blipVarianceBootstrap` for continuous Y;
       # pointTMLE replaced by `blipVarianceTMLEContinuousY` class
       # bootstrap method replaced by continuous hal fit;
@@ -150,7 +151,7 @@ blipVarianceBootstrapContinuousY <- R6Class("blipVarianceBootstrapContinuousY",
       if (!is.null(verbose)) self$verbose <- verbose
       self$pointTMLE <- blipVarianceTMLEContinuousY$new(data = data)
       self$pointTMLE$scale_outcome()
-      self$pointTMLE$initial_fit(lambda1 = lambda1, lambda2 = lambda2, M1 = M1, M2 = M2)
+      self$pointTMLE$initial_fit(lambda1 = lambda1, lambda2 = lambda2, M1 = M1, M2 = M2, ...)
       if (self$targeting) {
         self$pointTMLE$target()
       } else {

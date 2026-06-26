@@ -18,7 +18,8 @@ ateBootstrap <- R6Class("ateBootstrap",
                               lambda2 = NULL,
                               M1 = NULL,
                               M2 = NULL,
-                              targeting = TRUE) {
+                              targeting = TRUE,
+                              ...) {
       # data is in list
       # lambda1 is a grid of lambda for Q
       # lambda2 is a grid of lambda for g
@@ -27,7 +28,7 @@ ateBootstrap <- R6Class("ateBootstrap",
       self$targeting <- targeting
       if (class(data$W) != "data.frame") message("W not data.frame")
       tmleOut <- ateTMLE$new(data = self$data)
-      tmleOut$initial_fit(lambda1 = lambda1, lambda2 = lambda2, M1 = M1, M2 = M2, family_y = family_y)
+      tmleOut$initial_fit(lambda1 = lambda1, lambda2 = lambda2, M1 = M1, M2 = M2, family_y = family_y, ...)
       if (self$targeting) {
         tmleOut$target()
       } else {

@@ -55,18 +55,41 @@ ateTMLE <- R6::R6Class("ateTMLE",
       cv_select_Q <- is.null(lambda1)
       # Q fit
       assertthat::assert_that(!(!cv_select_Q & !is.null(lambda_min_ratio)))
+      # #region agent log
+      tryCatch({
+        dots_list <- list(...)
+        log_entry <- jsonlite::toJSON(list(
+          sessionId = "debug-session",
+          runId = "post-fix-3",
+          hypothesisId = "H8",
+          location = "ateTMLE.R:51-58",
+          message = "Before fit_hal - check dots",
+          data = list(
+            lambda1 = lambda1,
+            fit_control_cv_select = fit_control_Q$cv_select,
+            family_y = family_y,
+            dots_names = names(dots_list),
+            dots_length = length(dots_list)
+          ),
+          timestamp = as.numeric(Sys.time()) * 1000
+        ), auto_unbox = TRUE)
+        cat(log_entry, "\n", file = "/Users/yunwenji/Desktop/Let There Be Light/Graduate/research/TMLEbootstrap/.cursor/debug.log", append = TRUE)
+      }, error = function(e) {})
+      # #endregion
+      # Configure fit_control to avoid CV when lambda is specified
+      fit_control_Q <- list(cv_select = FALSE)
+      if (is.null(lambda1)) {
+        fit_control_Q$cv_select <- TRUE
+      }
       self$Q_fit <- hal9001::fit_hal(
         X = data.frame(self$data$A, self$data$W),
         Y = self$data$Y,
         family = family_y,
-        fit_type = "glmnet",
         lambda = lambda1,
-        cv_select = cv_select_Q,
-        use_min = TRUE,
+        fit_control = fit_control_Q,
         return_lasso = TRUE,
         return_x_basis = TRUE,
-        yolo = FALSE,
-        ...
+        yolo = FALSE
       )
       # WILSON hack the lambda_min_ratio
       if (!is.null(lambda_min_ratio)) {
@@ -76,29 +99,29 @@ ateTMLE <- R6::R6Class("ateTMLE",
         lambda_grid_new <- exp(seq(
           log_lambda_range[2], log_lambda_range[1], length.out = 1e2
         ))
+        fit_control_Q2 <- list(cv_select = FALSE)
         self$Q_fit <- hal9001::fit_hal(
           X = data.frame(self$data$A, self$data$W),
           Y = self$data$Y,
           family = family_y,
-          fit_type = "glmnet",
           lambda = lambda_grid_new,
-          cv_select = cv_select_Q,
-          use_min = TRUE,
+          fit_control = fit_control_Q2,
           return_lasso = TRUE,
           return_x_basis = TRUE,
-          yolo = FALSE,
-          ...
+          yolo = FALSE
         )
       }
       # g fit
-      cv_select_g <- is.null(lambda2)
+      fit_control_g <- list(cv_select = FALSE)
+      if (is.null(lambda2)) {
+        fit_control_g$cv_select <- TRUE
+      }
       self$g_fit <- hal9001::fit_hal(
         X = data.frame(self$data$W),
         Y = self$data$A,
-        fit_type = "glmnet",
         family = "binomial",
         lambda = lambda2,
-        cv_select = cv_select_g,
+        fit_control = fit_control_g,
         return_lasso = TRUE,
         return_x_basis = TRUE,
         yolo = FALSE
